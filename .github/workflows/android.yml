@@ -47,8 +47,6 @@ jobs:
             "build-tools;35.0.0" \
             "ndk;27.2.12479018"
 
-          echo "Installed Android platforms:"
-          ls -la "$ANDROID_HOME/platforms/"
           test -d "$ANDROID_HOME/platforms/android-30"
 
       - name: Configure Android
@@ -60,12 +58,17 @@ jobs:
         run: cargo install cargo-apk --locked
 
       - name: Build APK
-        run: cargo apk build --lib --release
+        run: |
+          cargo apk build --lib --release
+          echo "SEARCHING FOR APK..."
+          find target -type f \( -name "*.apk" -o -name "*.aab" \) -print
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ANGEL-MUSIC-APK
-          path: target/release/apk/*.apk
-          if-no-files-found: warn
+          path: |
+            target/**/*.apk
+            target/**/*.aab
+          if-no-files-found: error
           retention-days: 14
