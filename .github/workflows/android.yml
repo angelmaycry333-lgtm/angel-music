@@ -38,10 +38,13 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
             "platform-tools" \
+            "platforms;android-29" \
             "platforms;android-30" \
             "platforms;android-35" \
             "build-tools;35.0.0" \
             "ndk;27.2.12479018"
+
+          test -f "$ANDROID_HOME/platforms/android-29/android.jar"
 
       - name: Configure Android
         run: |
@@ -54,7 +57,8 @@ jobs:
       - name: Build APK
         run: |
           cargo quad-apk build --release
-          find target/android-artifacts -type f -name "*.apk" -print
+          echo "APK SEARCH:"
+          find target -type f -name "*.apk" -print
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
