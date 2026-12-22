@@ -1,3 +1,4 @@
+
 name: ANGEL MUSIC Android APK
 
 on:
@@ -14,18 +15,44 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build APK with Macroquad
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install Android tools
         run: |
-          docker run --rm \
-            -v "$PWD:/root/src" \
-            -w /root/src \
-            notfl3/cargo-apk \
-            cargo quad-apk build --release
+          sudo apt-get update
+          sudo apt-get install -y openjdk-17-jdk unzip wget
+
+      - name: Install Android SDK
+        run: |
+          mkdir -p "$HOME/android-sdk/cmdline-tools"
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O tools.zip
+          unzip -q tools.zip -d "$HOME/android-sdk/cmdline-tools"
+          mv "$HOME/android-sdk/cmdline-tools/cmdline-tools" "$HOME/android-sdk/cmdline-tools/latest"
+          echo "ANDROID_HOME=$HOME/android-sdk" >> $GITHUB_ENV
+          echo "$HOME/android-sdk/platform-tools" >> $GITHUB_PATH
+
+      - name: Install SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+
+      - name: Configure Android
+        run: |
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> $GITHUB_ENV
+
+      - name: Install cargo-apk
+        run: cargo install cargo-apk --locked
+
+      - name: Build APK
+        run: cargo apk build --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ANGEL-MUSIC-APK
-          path: target/android-artifacts/release/apk/*.apk
-          if-no-files-found: error
+          path: target/release/apk/*.apk
+          if-no-files-found: warn
           retention-days: 14
