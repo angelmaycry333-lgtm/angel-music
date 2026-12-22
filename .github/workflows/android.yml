@@ -37,7 +37,7 @@ jobs:
       - name: Install SDK packages
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-30" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
 
       - name: Configure Android
         run: |
