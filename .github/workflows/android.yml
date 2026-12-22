@@ -60,7 +60,7 @@ jobs:
         run: cargo install cargo-apk --locked
 
       - name: Build APK
-        run: cargo apk build --release
+        run: cargo apk build --lib --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
